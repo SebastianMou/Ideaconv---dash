@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ideaconv – Sistema Interno</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --brand-red:    #C8282A;
+      --brand-red-dk: #A01E20;
+      --brand-red-lt: #e84345;
+      --brand-navy:   #1A2340;
+      --brand-navy-lt:#243058;
+      --sidebar-w:    260px;
+      --topbar-h:     64px;
+      --bg:           #F4F6FA;
+      --card-bg:      #FFFFFF;
+      --text-main:    #1A2340;
+      --text-muted:   #6B7A99;
+      --border:       #E2E8F0;
+      --success:      #1CB87E;
+      --warning:      #F5A623;
+      --danger:       #C8282A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--brand-navy);
+      display: flex; flex-direction: column;
+      z-index: 1000;
+      transition: transform .3s ease;
+    }
+    .sidebar-logo {
+      padding: 0 24px;
+      height: var(--topbar-h);
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-logo .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--brand-red);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800; font-size: 18px; color: #fff;
+    }
+    .sidebar-logo .logo-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700; font-size: 17px; color: #fff;
+      letter-spacing: .5px;
+    }
+    .sidebar-logo .logo-text span { color: var(--brand-red-lt); }
+
+    .sidebar-section-label {
+      padding: 20px 20px 6px;
+      font-size: 10px; font-weight: 600;
+      color: rgba(255,255,255,.35);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .nav-item-custom {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      margin: 2px 10px;
+      cursor: pointer;
+      color: rgba(255,255,255,.65);
+      font-size: 13.5px; font-weight: 500;
+      transition: all .2s;
+      text-decoration: none;
+    }
+    .nav-item-custom i { font-size: 17px; flex-shrink: 0; }
+    .nav-item-custom:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item-custom.active { background: var(--brand-red); color: #fff; }
+    .nav-item-custom .badge-count {
+      margin-left: auto;
+      background: rgba(255,255,255,.18);
+      border-radius: 20px;
+      padding: 1px 8px;
+      font-size: 11px; font-weight: 600;
+    }
+    .nav-item-custom.active .badge-count { background: rgba(255,255,255,.3); }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px 10px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .user-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .user-pill:hover { background: rgba(255,255,255,.08); }
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: var(--brand-red);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #fff;
+      flex-shrink: 0;
+    }
+    .user-pill .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .user-pill .user-role { font-size: 11px; color: rgba(255,255,255,.45); }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      position: fixed; top: 0; left: var(--sidebar-w); right: 0;
+      height: var(--topbar-h);
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 28px;
+      z-index: 900;
+      gap: 16px;
+    }
+    .topbar-title { font-family:'Montserrat',sans-serif; font-weight:700; font-size:18px; }
+    .topbar-title span { color: var(--brand-red); }
+    .topbar-right { margin-left: auto; display:flex; align-items:center; gap:10px; }
+    .topbar-btn {
+      width:38px; height:38px; border-radius:8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; color:var(--text-muted);
+      transition: all .2s; font-size:17px;
+    }
+    .topbar-btn:hover { background:var(--bg); color:var(--brand-red); }
+    .notif-dot {
+      position:relative;
+    }
+    .notif-dot::after {
+      content:''; position:absolute; top:6px; right:7px;
+      width:7px; height:7px; border-radius:50%;
+      background:var(--brand-red); border:2px solid #fff;
+    }
+    .date-badge {
+      font-size:12px; color:var(--text-muted);
+      background:var(--bg); border:1px solid var(--border);
+      padding:5px 12px; border-radius:20px;
+    }
+
+    /* ── MAIN ── */
+    #main {
+      margin-left: var(--sidebar-w);
+      padding-top: var(--topbar-h);
+      min-height: 100vh;
+    }
+    .page { display:none; padding: 28px; animation: fadeIn .3s ease; }
+    .page.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── CARDS ── */
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(26,35,64,.08); }
+    .stat-card .card-icon {
+      width:46px; height:46px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; margin-bottom:14px;
+    }
+    .stat-card .card-value { font-family:'Montserrat',sans-serif; font-weight:800; font-size:26px; }
+    .stat-card .card-label { font-size:12.5px; color:var(--text-muted); margin-top:2px; }
+    .stat-card .card-change { font-size:12px; font-weight:600; margin-top:8px; }
+    .stat-card .card-change.up { color:var(--success); }
+    .stat-card .card-change.warn { color:var(--warning); }
+    .stat-card::after {
+      content:''; position:absolute; right:-20px; top:-20px;
+      width:90px; height:90px; border-radius:50%;
+      opacity:.06;
+    }
+    .stat-card.red::after { background:var(--brand-red); }
+    .stat-card.navy::after { background:var(--brand-navy); }
+    .stat-card.green::after { background:var(--success); }
+    .stat-card.orange::after { background:var(--warning); }
+
+    /* ── SECTION HEADER ── */
+    .section-header { margin-bottom: 20px; }
+    .section-header h2 {
+      font-family:'Montserrat',sans-serif; font-weight:800; font-size:22px;
+    }
+    .section-header p { color:var(--text-muted); font-size:13.5px; margin-top:2px; }
+
+    /* ── TABLE CARD ── */
+    .table-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .table-card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display:flex; align-items:center; gap:12px;
+    }
+    .table-card-header h5 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:15px; margin:0; }
+    .table-card-header .ms-auto { display:flex; gap:8px; }
+    .table { margin:0; }
+    .table th {
+      font-size:11.5px; font-weight:600; text-transform:uppercase;
+      letter-spacing:.7px; color:var(--text-muted);
+      border-bottom:1px solid var(--border);
+      padding: 12px 18px; background:#FAFBFD;
+    }
+    .table td { padding: 13px 18px; font-size:13.5px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .table tr:last-child td { border-bottom:none; }
+    .table tbody tr:hover { background:#FAFBFD; }
+    .avatar-sm {
+      width:32px; height:32px; border-radius:50%;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:12px; color:#fff; flex-shrink:0;
+    }
+
+    /* ── BADGES ── */
+    .badge-status {
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .badge-activo   { background:#E8F9F2; color:#1CB87E; }
+    .badge-pendiente{ background:#FFF4E5; color:#F5A623; }
+    .badge-vencido  { background:#FDECEA; color:#C8282A; }
+    .badge-pagado   { background:#E8F9F2; color:#1CB87E; }
+    .badge-parcial  { background:#FFF4E5; color:#F5A623; }
+
+    /* ── BUTTONS ── */
+    .btn-brand {
+      background: var(--brand-red); color:#fff;
+      border:none; border-radius:8px;
+      padding:9px 18px; font-size:13.5px; font-weight:600;
+      transition: background .2s;
+    }
+    .btn-brand:hover { background:var(--brand-red-dk); color:#fff; }
+    .btn-outline-brand {
+      background:transparent; color:var(--brand-red);
+      border:1.5px solid var(--brand-red); border-radius:8px;
+      padding:8px 16px; font-size:13px; font-weight:600;
+      transition:all .2s;
+    }
+    .btn-outline-brand:hover { background:var(--brand-red); color:#fff; }
+    .btn-icon {
+      width:34px; height:34px; border-radius:7px;
+      border:1px solid var(--border); background:#fff;
+      display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; color:var(--text-muted); font-size:15px;
+      transition:all .2s; text-decoration:none;
+    }
+    .btn-icon:hover { background:var(--brand-red); color:#fff; border-color:var(--brand-red); }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background:var(--card-bg); border-radius:14px;
+      border:1px solid var(--border); padding:26px 28px;
+    }
+    .form-label { font-size:12.5px; font-weight:600; color:var(--text-muted); margin-bottom:5px; }
+    .form-control, .form-select {
+      border-radius:8px; border:1.5px solid var(--border);
+      font-size:13.5px; padding:9px 13px;
+      transition:border .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color:var(--brand-red); box-shadow:0 0 0 3px rgba(200,40,42,.1);
+    }
+    .form-section-title {
+      font-family:'Montserrat',sans-serif;
+      font-weight:700; font-size:14px;
+      color:var(--brand-navy);
+      padding-bottom:10px;
+      border-bottom:2px solid var(--brand-red);
+      margin-bottom:18px;
+      display:flex; align-items:center; gap:8px;
+    }
+
+    /* ── CALCULATOR ── */
+    .calc-card {
+      background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-lt) 100%);
+      border-radius:16px; padding:28px;
+      color:#fff;
+    }
+    .calc-card .form-label { color:rgba(255,255,255,.7); }
+    .calc-card .form-control, .calc-card .form-select {
+      background:rgba(255,255,255,.08);
+      border-color:rgba(255,255,255,.15);
+      color:#fff;
+    }
+    .calc-card .form-control::placeholder { color:rgba(255,255,255,.4); }
+    .calc-card .form-control:focus { border-color:rgba(255,255,255,.5); box-shadow:none; }
+    .result-box {
+      background:rgba(255,255,255,.1);
+      border-radius:12px; padding:20px 22px;
+    }
+    .result-row {
+      display:flex; justify-content:space-between;
+      align-items:center; padding:8px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      font-size:13.5px;
+    }
+    .result-row:last-child { border-bottom:none; }
+    .result-row .label { color:rgba(255,255,255,.65); }
+    .result-row .value { font-weight:700; }
+    .result-row.total { margin-top:4px; }
+    .result-row.total .label { color:#fff; font-weight:700; font-size:15px; }
+    .result-row.total .value { color:var(--brand-red-lt); font-size:20px; font-family:'Montserrat',sans-serif; }
+
+    /* ── ALERT CARD ── */
+    .alert-item {
+      display:flex; align-items:center; gap:14px;
+      padding:14px 16px; border-radius:10px;
+      margin-bottom:10px;
+      background:#fff; border:1px solid var(--border);
+    }
+    .alert-item .ai-icon {
+      width:38px; height:38px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px; flex-shrink:0;
+    }
+    .alert-item .ai-text { font-size:13px; }
+    .alert-item .ai-text strong { font-weight:600; display:block; }
+    .alert-item .ai-text span { color:var(--text-muted); font-size:12px; }
+    .alert-item .ai-time { margin-left:auto; font-size:11.5px; color:var(--text-muted); white-space:nowrap; }
+
+    /* ── PROGRESS ── */
+    .mini-progress { height:6px; border-radius:3px; background:var(--border); overflow:hidden; }
+    .mini-progress .fill { height:100%; border-radius:3px; background:var(--brand-red); }
+
+    /* ── STATEMENT PREVIEW ── */
+    .statement-preview {
+      border: 2px solid var(--border); border-radius:12px; overflow:hidden;
+    }
+    .statement-header {
+      background: var(--brand-navy); color:#fff;
+      padding:20px 24px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .statement-body { padding:20px 24px; background:#fff; }
+    .stmt-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+    .stmt-row:last-child { border-bottom:none; }
+    .stmt-row .sk { color:var(--text-muted); }
+    .stmt-row .sv { font-weight:600; }
+    .stmt-total { background:#FAFBFD; padding:14px 24px; display:flex; justify-content:space-between; border-top:2px solid var(--brand-red); }
+
+    /* ── OVERLAY ── */
+    #sidebar-overlay {
+      display:none;
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.45);
+      z-index:999;
+    }
+    #sidebar-overlay.show { display:block; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px) {
+      #sidebar {
+        transform:translateX(-100%);
+        z-index:1000;
+      }
+      #sidebar.open { transform:translateX(0); }
+      #topbar { left:0; }
+      #main { margin-left:0; }
+      #hamburger { display:flex !important; }
+      #sidebar-close { display:block !important; }
+      .page { padding:16px; }
+      .stat-card .card-value { font-size:20px; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#C8D0E0; border-radius:3px; }
+
+    /* Chart bars (pure CSS) */
+    .chart-bar-wrap { display:flex; align-items:flex-end; gap:8px; height:80px; }
+    .chart-bar {
+      flex:1; border-radius:4px 4px 0 0;
+      background: linear-gradient(180deg, var(--brand-red) 0%, var(--brand-red-dk) 100%);
+      opacity:.7; transition:opacity .2s;
+      min-width:0;
+    }
+    .chart-bar:hover { opacity:1; }
+    .chart-bar.active { opacity:1; }
+    .chart-months { display:flex; gap:8px; margin-top:6px; }
+    .chart-months span { flex:1; font-size:10.5px; color:var(--text-muted); text-align:center; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <img src="idealogo.png" alt="Ideaconv" style="height:68px;width:auto;object-fit:contain;">
+    <button id="sidebar-close" onclick="toggleSidebar()" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);font-size:20px;line-height:1;display:none;cursor:pointer;">&#x2715;</button>
+  </div>
+
+  <div class="sidebar-section-label">Principal</div>
+  <a class="nav-item-custom active" onclick="showPage('dashboard',this)">
+    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+  </a>
+
+  <div class="sidebar-section-label">Gestión</div>
+  <a class="nav-item-custom" onclick="showPage('inversionistas',this)">
+    <i class="bi bi-people-fill"></i> Inversionistas
+    <span class="badge-count">63</span>
+  </a>
+  <a class="nav-item-custom" onclick="showPage('calculadora',this)">
+    <i class="bi bi-calculator-fill"></i> Calculadora de Intereses
+  </a>
+  <a class="nav-item-custom" onclick="showPage('estados',this)">
+    <i class="bi bi-file-earmark-text-fill"></i> Estados de Cuenta
+    <span class="badge-count">5</span>
+  </a>
+  <a class="nav-item-custom" onclick="showPage('pagos',this)">
+    <i class="bi bi-credit-card-fill"></i> Pagos
+  </a>
+
+  <div class="sidebar-section-label">Red</div>
+  <a class="nav-item-custom" onclick="showPage('promotores',this)">
+    <i class="bi bi-megaphone-fill"></i> Promotores
+  </a>
+  <a class="nav-item-custom" onclick="showPage('prospectos',this)">
+    <i class="bi bi-person-plus-fill"></i> Prospectos
+  </a>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="user-avatar">EA</div>
+      <div>
+        <div class="user-name">Miguel Valdes</div>
+        <div class="user-role">Administrador</div>
+      </div>
+      <i class="bi bi-box-arrow-right ms-auto" style="color:rgba(255,255,255,.4);font-size:16px;"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     TOPBAR
+════════════════════════════════════════════════ -->
+<div id="topbar">
+  <button id="hamburger" onclick="toggleSidebar()" class="topbar-btn" style="display:none"><i class="bi bi-list" style="font-size:22px"></i></button>
+  <div class="topbar-title" id="topbar-title">Dashboard <span>General</span></div>
+  <div class="topbar-right">
+    <div class="date-badge"><i class="bi bi-calendar3 me-1"></i> Marzo 2026</div>
+    <button class="topbar-btn notif-dot"><i class="bi bi-bell"></i></button>
+    <button class="topbar-btn"><i class="bi bi-gear"></i></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════ -->
+<div id="main">
+
+  <!-- ─── DASHBOARD ─── -->
+  <div id="page-dashboard" class="page active">
+    <div class="section-header">
+      <h2>Resumen del Mes</h2>
+      <p>Ciclo activo: Marzo 2026 — Corte al 28 de Marzo</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="stat-card red">
+          <div class="card-icon" style="background:#FDECEA; color:var(--brand-red)"><i class="bi bi-people-fill"></i></div>
+          <div class="card-value">63</div>
+          <div class="card-label">Inversionistas Activos</div>
+          <div class="card-change up"><i class="bi bi-arrow-up-short"></i>+4 este mes</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card navy">
+          <div class="card-icon" style="background:#E8EBF4; color:var(--brand-navy)"><i class="bi bi-bank2"></i></div>
+          <div class="card-value">$8.4M</div>
+          <div class="card-label">Capital Total Gestionado</div>
+          <div class="card-change up"><i class="bi bi-arrow-up-short"></i>+$320K vs mes anterior</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card green">
+          <div class="card-icon" style="background:#E8F9F2; color:var(--success)"><i class="bi bi-cash-stack"></i></div>
+          <div class="card-value">$112K</div>
+          <div class="card-label">Intereses a Pagar (Marzo)</div>
+          <div class="card-change up"><i class="bi bi-check-circle"></i> 58/63 generados</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card orange">
+          <div class="card-icon" style="background:#FFF4E5; color:var(--warning)"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="card-value">5</div>
+          <div class="card-label">Advertencias Pendientes</div>
+          <div class="card-change warn"><i class="bi bi-clock"></i> Requieren acción</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Intereses por mes (bar chart CSS) -->
+      <div class="col-lg-7">
+        <div class="table-card">
+          <div class="table-card-header">
+            <h5><i class="bi bi-bar-chart-fill me-2" style="color:var(--brand-red)"></i>Intereses Pagados (últimos 8 meses)</h5>
+            <div class="ms-auto">
+              <span class="badge-status badge-activo">Actualizado</span>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="chart-bar-wrap">
+              <div class="chart-bar" style="height:45%"></div>
+              <div class="chart-bar" style="height:58%"></div>
+              <div class="chart-bar" style="height:52%"></div>
+              <div class="chart-bar" style="height:67%"></div>
+              <div class="chart-bar" style="height:73%"></div>
+              <div class="chart-bar" style="height:61%"></div>
+              <div class="chart-bar" style="height:80%"></div>
+              <div class="chart-bar active" style="height:88%"></div>
+            </div>
+            <div class="chart-months">
+              <span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span>
+              <span>Dic</span><span>Ene</span><span>Feb</span><span>Mar</span>
+            </div>
+            <div class="mt-3 d-flex gap-4">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted)">Promedio mensual</div>
+                <div style="font-weight:700;font-size:15px">$98,450</div>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text-muted)">Mes más alto</div>
+                <div style="font-weight:700;font-size:15px">$112,800 <span style="font-size:11px;color:var(--success)">Mar ↑</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas / advertencias -->
+      <div class="col-lg-5">
+        <div class="table-card" style="height:100%">
+          <div class="table-card-header">
+            <h5><i class="bi bi-bell-fill me-2" style="color:var(--warning)"></i>Advertencias</h5>
+            <div class="ms-auto"><button class="btn-outline-brand" style="font-size:12px;padding:5px 12px">Ver todas</button></div>
+          </div>
+          <div class="p-3">
+            <div class="alert-item">
+              <div class="ai-icon" style="background:#FDECEA;color:var(--brand-red)"><i class="bi bi-calendar-x-fill"></i></div>
+              <div class="ai-text"><strong>Inversión por vencer</strong><span>Carlos A. — vence en 3 días</span></div>
+              <span class="ai-time">Hoy</span>
+            </div>
+            <div class="alert-item">
+              <div class="ai-icon" style="background:#FFF4E5;color:var(--warning)"><i class="bi bi-file-earmark-x-fill"></i></div>
+              <div class="ai-text"><strong>Factura pendiente</strong><span>María G. — Factura no recibida</span></div>
+              <span class="ai-time">Ayer</span>
+            </div>
+            <div class="alert-item">
+              <div class="ai-icon" style="background:#FDECEA;color:var(--brand-red)"><i class="bi bi-person-exclamation-fill"></i></div>
+              <div class="ai-text"><strong>Datos incompletos</strong><span>Roberto S. — Falta RFC</span></div>
+              <span class="ai-time">Mar 1</span>
+            </div>
+            <div class="alert-item">
+              <div class="ai-icon" style="background:#FFF4E5;color:var(--warning)"><i class="bi bi-arrow-repeat"></i></div>
+              <div class="ai-text"><strong>Reinversión pendiente</strong><span>Ana L. — Confirmación necesaria</span></div>
+              <span class="ai-time">Feb 28</span>
+            </div>
+            <div class="alert-item">
+              <div class="ai-icon" style="background:#E8EBF4;color:var(--brand-navy)"><i class="bi bi-envelope-fill"></i></div>
+              <div class="ai-text"><strong>Estado de cuenta sin enviar</strong><span>4 inversionistas pendientes</span></div>
+              <span class="ai-time">Feb 28</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Últimas actividades -->
+      <div class="col-12">
+        <div class="table-card">
+          <div class="table-card-header">
+            <h5><i class="bi bi-clock-history me-2" style="color:var(--brand-navy)"></i>Actividad Reciente</h5>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Inversionista</th><th>Acción</th><th>Capital</th><th>Interés</th><th>Fecha</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#C8282A">CA</div> Carlos Alanís</div></td>
+                <td>Estado de cuenta generado</td><td>$450,000</td><td>$6,082</td><td>Mar 3, 2026</td>
+                <td><span class="badge-status badge-pagado">Pagado</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1A2340">MG</div> María García</div></td>
+                <td>Nuevo inversionista</td><td>$200,000</td><td>—</td><td>Mar 2, 2026</td>
+                <td><span class="badge-status badge-activo">Activo</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#F5A623">RS</div> Roberto Soto</div></td>
+                <td>Interés calculado</td><td>$300,000</td><td>$4,200</td><td>Mar 1, 2026</td>
+                <td><span class="badge-status badge-pendiente">Pendiente</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1CB87E">AL</div> Ana López</div></td>
+                <td>Pago de intereses</td><td>$550,000</td><td>$7,644</td><td>Feb 28, 2026</td>
+                <td><span class="badge-status badge-pagado">Pagado</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INVERSIONISTAS ─── -->
+  <div id="page-inversionistas" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="section-header mb-0">
+        <h2>Inversionistas</h2>
+        <p>63 inversionistas activos registrados</p>
+      </div>
+      <button class="btn-brand"><i class="bi bi-plus-lg me-2"></i>Nuevo Inversionista</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="table-card mb-3 p-3 d-flex gap-2 flex-wrap align-items-center">
+      <input class="form-control" style="max-width:240px" placeholder="🔍  Buscar por nombre o RFC…">
+      <select class="form-select" style="max-width:160px"><option>Todos los estados</option><option>Activo</option><option>Por vencer</option><option>Vencido</option></select>
+      <select class="form-select" style="max-width:160px"><option>Tipo contrib.</option><option>Persona Física</option><option>Persona Moral</option></select>
+      <button class="btn-outline-brand ms-auto"><i class="bi bi-download me-1"></i>Exportar</button>
+    </div>
+
+    <div class="table-card">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Inversionista</th><th>Capital</th><th>Tasa Anual</th><th>Forma de Pago</th><th>Promotor</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">001</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#C8282A">CA</div><div><div style="font-weight:600">Carlos R. Alanís</div><div style="font-size:11.5px;color:var(--text-muted)">AABC870312XYZ</div></div></div></td>
+            <td><strong>$450,000</strong></td><td>15%</td><td><span style="font-size:12px">50% Factura / 50% Externo</span></td><td>José Cruz</td>
+            <td><span class="badge-status badge-activo">Activo</span></td>
+            <td><div class="d-flex gap-1"><a class="btn-icon" title="Ver"><i class="bi bi-eye"></i></a><a class="btn-icon" title="Editar"><i class="bi bi-pencil"></i></a><a class="btn-icon" title="Estado de cuenta"><i class="bi bi-file-earmark-text"></i></a></div></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">002</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1A2340">MG</div><div><div style="font-weight:600">María García Ruiz</div><div style="font-size:11.5px;color:var(--text-muted)">GARM920815ABC</div></div></div></td>
+            <td><strong>$200,000</strong></td><td>14%</td><td><span style="font-size:12px">100% Factura</span></td><td>—</td>
+            <td><span class="badge-status badge-activo">Activo</span></td>
+            <td><div class="d-flex gap-1"><a class="btn-icon"><i class="bi bi-eye"></i></a><a class="btn-icon"><i class="bi bi-pencil"></i></a><a class="btn-icon"><i class="bi bi-file-earmark-text"></i></a></div></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">003</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#F5A623">RS</div><div><div style="font-weight:600">Roberto Soto Hdz.</div><div style="font-size:11.5px;color:var(--text-muted)">SOHR800101DEF</div></div></div></td>
+            <td><strong>$300,000</strong></td><td>16%</td><td><span style="font-size:12px">100% Externo</span></td><td>Ana López</td>
+            <td><span class="badge-status badge-pendiente">Por vencer</span></td>
+            <td><div class="d-flex gap-1"><a class="btn-icon"><i class="bi bi-eye"></i></a><a class="btn-icon"><i class="bi bi-pencil"></i></a><a class="btn-icon"><i class="bi bi-file-earmark-text"></i></a></div></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">004</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1CB87E">AL</div><div><div style="font-weight:600">Ana López Vega</div><div style="font-size:11.5px;color:var(--text-muted)">LOVA750530GHI</div></div></div></td>
+            <td><strong>$550,000</strong></td><td>15%</td><td><span style="font-size:12px">50% Factura / 50% Externo</span></td><td>—</td>
+            <td><span class="badge-status badge-activo">Activo</span></td>
+            <td><div class="d-flex gap-1"><a class="btn-icon"><i class="bi bi-eye"></i></a><a class="btn-icon"><i class="bi bi-pencil"></i></a><a class="btn-icon"><i class="bi bi-file-earmark-text"></i></a></div></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">005</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#6B7A99">PH</div><div><div style="font-weight:600">Pedro Hdz. Morales</div><div style="font-size:11.5px;color:var(--text-muted)">HEMP680909JKL</div></div></div></td>
+            <td><strong>$180,000</strong></td><td>13%</td><td><span style="font-size:12px">100% Externo</span></td><td>José Cruz</td>
+            <td><span class="badge-status badge-vencido">Vencido</span></td>
+            <td><div class="d-flex gap-1"><a class="btn-icon"><i class="bi bi-eye"></i></a><a class="btn-icon"><i class="bi bi-pencil"></i></a><a class="btn-icon"><i class="bi bi-file-earmark-text"></i></a></div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="p-3 d-flex align-items-center justify-content-between border-top" style="border-color:var(--border)!important">
+        <span style="font-size:12.5px;color:var(--text-muted)">Mostrando 5 de 63 registros</span>
+        <div class="d-flex gap-1">
+          <button class="btn-icon"><i class="bi bi-chevron-left"></i></button>
+          <button class="btn-icon" style="background:var(--brand-red);color:#fff;border-color:var(--brand-red)">1</button>
+          <button class="btn-icon">2</button>
+          <button class="btn-icon">3</button>
+          <button class="btn-icon"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alta form (collapsed preview) -->
+    <div class="mt-4">
+      <div class="form-section-title"><i class="bi bi-person-plus-fill" style="color:var(--brand-red)"></i>Alta de Nuevo Inversionista</div>
+      <div class="form-card">
+        <div class="row g-3">
+          <div class="col-12"><div class="form-section-title" style="font-size:12px;border-width:1px"><i class="bi bi-person"></i>Datos Personales</div></div>
+          <div class="col-md-4"><label class="form-label">Tipo de Contribuyente</label><select class="form-select"><option>Persona Física</option><option>Persona Moral</option></select></div>
+          <div class="col-md-4"><label class="form-label">Nombre Completo</label><input class="form-control" placeholder="Nombre(s) Apellido Paterno Materno"></div>
+          <div class="col-md-4"><label class="form-label">Fecha de Nacimiento</label><input class="form-control" type="date"></div>
+          <div class="col-md-4"><label class="form-label">CURP</label><input class="form-control" placeholder="AAAA000000HXXXXXX0"></div>
+          <div class="col-md-4"><label class="form-label">RFC</label><input class="form-control" placeholder="AAAA000000XX0"></div>
+          <div class="col-md-4"><label class="form-label">Estado Civil</label><select class="form-select"><option>Soltero(a)</option><option>Casado(a)</option><option>Divorciado(a)</option></select></div>
+          <div class="col-md-4"><label class="form-label">Correo Electrónico</label><input class="form-control" type="email" placeholder="correo@ejemplo.com"></div>
+          <div class="col-md-4"><label class="form-label">Teléfono Celular</label><input class="form-control" placeholder="81 0000 0000"></div>
+          <div class="col-md-4"><label class="form-label">Promotor que Refirió</label><select class="form-select"><option>— Sin promotor —</option><option>José Cruz</option><option>Ana López</option></select></div>
+
+          <div class="col-12 mt-2"><div class="form-section-title" style="font-size:12px;border-width:1px"><i class="bi bi-cash"></i>Datos de Inversión</div></div>
+          <div class="col-md-3"><label class="form-label">Capital a Invertir ($)</label><input class="form-control" placeholder="0.00"></div>
+          <div class="col-md-3"><label class="form-label">Tasa Anual (%)</label><input class="form-control" placeholder="15"></div>
+          <div class="col-md-3"><label class="form-label">% con Factura</label><input class="form-control" placeholder="50"></div>
+          <div class="col-md-3"><label class="form-label">% Pago Externo</label><input class="form-control" placeholder="50" disabled></div>
+          <div class="col-md-3"><label class="form-label">Cuenta Bancaria</label><input class="form-control" placeholder="CLABE 18 dígitos"></div>
+          <div class="col-md-3"><label class="form-label">Banco</label><select class="form-select"><option>BBVA</option><option>Banorte</option><option>HSBC</option><option>Santander</option></select></div>
+          <div class="col-md-3"><label class="form-label">Base de Cálculo</label><select class="form-select"><option>365 días</option><option>360 días</option></select></div>
+          <div class="col-md-3"><label class="form-label">Fecha de Inicio</label><input class="form-control" type="date"></div>
+
+          <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+            <button class="btn-outline-brand">Cancelar</button>
+            <button class="btn-brand"><i class="bi bi-check2 me-1"></i>Guardar Inversionista</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CALCULADORA ─── -->
+  <div id="page-calculadora" class="page">
+    <div class="section-header">
+      <h2>Calculadora de Intereses</h2>
+      <p>Calcula el interés mensual con retención de ISR e IVA automáticamente</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="calc-card">
+          <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:17px;margin-bottom:20px">
+            <i class="bi bi-calculator-fill me-2" style="color:var(--brand-red-lt)"></i>Parámetros de Cálculo
+          </div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Inversionista (opcional)</label>
+              <select class="form-select"><option>— Cálculo rápido (sin asociar) —</option><option>Carlos R. Alanís — $450,000</option><option>María García — $200,000</option><option>Roberto Soto — $300,000</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Capital ($)</label>
+              <input class="form-control" value="120,000.00">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tasa Anual (%)</label>
+              <input class="form-control" value="15">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Días del período</label>
+              <input class="form-control" value="28">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Base de cálculo</label>
+              <select class="form-select"><option selected>365 días</option><option>360 días</option></select>
+            </div>
+            <div class="col-12" style="border-top:1px solid rgba(255,255,255,.1);padding-top:16px;margin-top:4px">
+              <label class="form-label">Porcentaje a facturar (%)</label>
+              <input class="form-control" value="50">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Retención ISR (%)</label>
+              <input class="form-control" value="20" readonly style="opacity:.6">
+            </div>
+            <div class="col-12">
+              <label class="form-label">IVA (%)</label>
+              <input class="form-control" value="16" readonly style="opacity:.6">
+            </div>
+            <div class="col-12 mt-1">
+              <button class="btn-brand w-100" style="padding:12px"><i class="bi bi-play-fill me-2"></i>Calcular Intereses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-flex flex-column gap-3">
+        <!-- Result box -->
+        <div class="calc-card" style="background:var(--brand-navy-lt)">
+          <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px;color:rgba(255,255,255,.8)">
+            <i class="bi bi-receipt me-2" style="color:var(--brand-red-lt)"></i>Resultado del Cálculo
+          </div>
+          <div class="result-box">
+            <div class="result-row"><span class="label">Capital</span><span class="value">$120,000.00</span></div>
+            <div class="result-row"><span class="label">Tasa anual</span><span class="value">15% / 365 días</span></div>
+            <div class="result-row"><span class="label">Período (28 días)</span><span class="value">— — —</span></div>
+            <div class="result-row"><span class="label">Interés Bruto</span><span class="value" style="color:#7DD3FC">$1,479.45</span></div>
+            <div style="padding:8px 0 4px;font-size:11.5px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase">Parte con Factura (50%)</div>
+            <div class="result-row"><span class="label">Interés base factura</span><span class="value">$739.73</span></div>
+            <div class="result-row"><span class="label">Retención ISR (20%)</span><span class="value" style="color:#FCA5A5">– $147.95</span></div>
+            <div class="result-row"><span class="label">Subtotal factura</span><span class="value">$591.78</span></div>
+            <div class="result-row"><span class="label">IVA (16%)</span><span class="value" style="color:#86EFAC">+ $94.68</span></div>
+            <div class="result-row"><span class="label">Total factura a pagar</span><span class="value" style="color:#fff">$686.46</span></div>
+            <div style="padding:8px 0 4px;font-size:11.5px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase">Parte sin Factura (50%)</div>
+            <div class="result-row"><span class="label">Pago externo</span><span class="value">$739.73</span></div>
+            <div class="result-row total"><span class="label">TOTAL A PAGAR</span><span class="value">$1,426.19</span></div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn-outline-brand" style="flex:1;border-color:rgba(255,255,255,.3);color:#fff;font-size:12.5px"><i class="bi bi-printer me-1"></i>Imprimir</button>
+            <button class="btn-brand" style="flex:1;font-size:12.5px"><i class="bi bi-file-earmark-text me-1"></i>Generar Estado</button>
+          </div>
+        </div>
+
+        <!-- formula ref -->
+        <div class="form-card" style="background:#F8F9FB">
+          <div class="form-section-title" style="font-size:12px;border-width:1px"><i class="bi bi-info-circle"></i>Fórmula Aplicada</div>
+          <div style="font-size:12.5px;color:var(--text-muted);line-height:1.8">
+            <strong>Interés bruto</strong> = Capital × (Tasa / Base) × Días<br>
+            <strong>ISR</strong> = Interés_factura × 20%<br>
+            <strong>IVA</strong> = (Interés_factura − ISR) × 16%<br>
+            <strong>Total factura</strong> = Interés_factura − ISR + IVA<br>
+            <strong>Total a pagar</strong> = Total_factura + Pago_externo
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ESTADOS DE CUENTA ─── -->
+  <div id="page-estados" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="section-header mb-0">
+        <h2>Estados de Cuenta</h2>
+        <p>Generación y envío de estados — Corte: Marzo 2026</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn-outline-brand"><i class="bi bi-envelope me-1"></i>Enviar Pendientes</button>
+        <button class="btn-brand"><i class="bi bi-lightning-fill me-1"></i>Generar Todos</button>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="form-card mb-4">
+      <div class="d-flex justify-content-between mb-2">
+        <span style="font-weight:600;font-size:14px">Progreso del ciclo — Marzo 2026</span>
+        <span style="font-weight:700;font-size:14px;color:var(--brand-red)">58 / 63</span>
+      </div>
+      <div class="mini-progress mb-1"><div class="fill" style="width:92%"></div></div>
+      <div style="font-size:12px;color:var(--text-muted)">92% completado — 5 estados pendientes de generación</div>
+    </div>
+
+    <!-- Statement preview -->
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="table-card">
+          <div class="table-card-header">
+            <h5>Lista de Inversionistas</h5>
+            <div class="ms-auto"><select class="form-select form-select-sm" style="font-size:12px"><option>Todos</option><option>Generados</option><option>Pendientes</option></select></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Nombre</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Carlos Alanís</strong></td><td><span class="badge-status badge-pagado">Generado</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+              <tr><td><strong>María García</strong></td><td><span class="badge-status badge-pagado">Generado</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+              <tr><td><strong>Roberto Soto</strong></td><td><span class="badge-status badge-pendiente">Pendiente</span></td><td><a class="btn-icon" style="color:var(--brand-red);border-color:var(--brand-red)"><i class="bi bi-play-fill"></i></a></td></tr>
+              <tr><td><strong>Ana López</strong></td><td><span class="badge-status badge-pagado">Generado</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+              <tr><td><strong>Pedro Hdz.</strong></td><td><span class="badge-status badge-pendiente">Pendiente</span></td><td><a class="btn-icon" style="color:var(--brand-red);border-color:var(--brand-red)"><i class="bi bi-play-fill"></i></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px"><i class="bi bi-eye me-1"></i>Vista previa — Carlos R. Alanís</p>
+        <div class="statement-preview">
+          <div class="statement-header">
+            <div>
+              <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:18px">IDEACONV</div>
+              <div style="font-size:12px;opacity:.7">S.A. de C.V. — Estado de Cuenta</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;opacity:.7">Período</div>
+              <div style="font-weight:700">Marzo 2026 (28 días)</div>
+            </div>
+          </div>
+          <div class="statement-body">
+            <div style="margin-bottom:14px">
+              <strong style="font-size:14px">Carlos Ricardo Alanís</strong>
+              <div style="font-size:12px;color:var(--text-muted)">AABC870312XYZ — Persona Física</div>
+            </div>
+            <div class="stmt-row"><span class="sk">Capital invertido</span><span class="sv">$450,000.00</span></div>
+            <div class="stmt-row"><span class="sk">Tasa bruta anual</span><span class="sv">15% / 365 días</span></div>
+            <div class="stmt-row"><span class="sk">Días del período</span><span class="sv">28 días</span></div>
+            <div class="stmt-row"><span class="sk">Interés bruto</span><span class="sv">$20,595.17</span></div>
+            <div class="stmt-row"><span class="sk">Retención ISR (20%)</span><span class="sv" style="color:var(--brand-red)">– $2,471.42</span></div>
+            <div class="stmt-row"><span class="sk">IVA (16%)</span><span class="sv" style="color:var(--success)">+ $1,977.13</span></div>
+          </div>
+          <div class="stmt-total">
+            <span style="font-weight:700;font-size:14px">Interés neto a pagar</span>
+            <span style="font-weight:800;font-size:20px;font-family:'Montserrat',sans-serif;color:var(--brand-red)">$20,100.88</span>
+          </div>
+          <div class="p-3 px-4" style="background:#fff;border-top:1px solid var(--border)">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Historial de Pagos (últimos 8 meses)</div>
+            <div class="chart-bar-wrap" style="height:50px">
+              <div class="chart-bar" style="height:70%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:75%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:72%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:78%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:80%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:76%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar" style="height:82%;background:linear-gradient(180deg,#1CB87E,#15926A)"></div>
+              <div class="chart-bar active" style="height:88%;background:linear-gradient(180deg,#C8282A,#A01E20)"></div>
+            </div>
+            <div class="chart-months"><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dic</span><span>Ene</span><span>Feb</span><span style="color:var(--brand-red);font-weight:700">Mar</span></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn-outline-brand"><i class="bi bi-printer me-1"></i>Imprimir</button>
+          <button class="btn-brand"><i class="bi bi-envelope me-1"></i>Enviar por correo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PAGOS ─── -->
+  <div id="page-pagos" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="section-header mb-0">
+        <h2>Registro de Pagos</h2>
+        <p>Historial y estado de pagos de intereses</p>
+      </div>
+      <div class="d-flex gap-2">
+        <select class="form-select" style="max-width:160px"><option>Marzo 2026</option><option>Febrero 2026</option></select>
+        <button class="btn-brand"><i class="bi bi-check2-all me-1"></i>Marcar Pagados</button>
+      </div>
+    </div>
+
+    <!-- summary pills -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="card-icon" style="background:#E8F9F2;color:var(--success)"><i class="bi bi-check-circle-fill"></i></div><div class="card-value">48</div><div class="card-label">Pagados</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="card-icon" style="background:#FFF4E5;color:var(--warning)"><i class="bi bi-hourglass-split"></i></div><div class="card-value">10</div><div class="card-label">Pendientes</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="card-icon" style="background:#FDECEA;color:var(--brand-red)"><i class="bi bi-x-circle-fill"></i></div><div class="card-value">5</div><div class="card-label">Sin generar</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="card-icon" style="background:#E8EBF4;color:var(--brand-navy)"><i class="bi bi-currency-dollar"></i></div><div class="card-value">$94K</div><div class="card-label">Total pagado (mes)</div></div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h5>Detalle de Pagos — Marzo 2026</h5>
+        <div class="ms-auto"><input class="form-control form-control-sm" style="max-width:200px" placeholder="Buscar…"></div>
+      </div>
+      <table class="table">
+        <thead><tr><th><input type="checkbox"></th><th>Inversionista</th><th>Capital</th><th>Interés c/Factura</th><th>Pago Externo</th><th>Total</th><th>Método</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox"></td><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#C8282A;width:26px;height:26px;font-size:10px">CA</div> Carlos Alanís</div></td><td>$450,000</td><td>$10,050.44</td><td>$10,050.44</td><td><strong>$20,100.88</strong></td><td>Transferencia</td><td><span class="badge-status badge-pagado">Pagado</span></td><td><a class="btn-icon"><i class="bi bi-receipt"></i></a></td></tr>
+          <tr><td><input type="checkbox"></td><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1A2340;width:26px;height:26px;font-size:10px">MG</div> María García</div></td><td>$200,000</td><td>$8,655.34</td><td>$0.00</td><td><strong>$8,655.34</strong></td><td>Transferencia</td><td><span class="badge-status badge-pagado">Pagado</span></td><td><a class="btn-icon"><i class="bi bi-receipt"></i></a></td></tr>
+          <tr><td><input type="checkbox"></td><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#F5A623;width:26px;height:26px;font-size:10px">RS</div> Roberto Soto</div></td><td>$300,000</td><td>$0.00</td><td>$11,506.85</td><td><strong>$11,506.85</strong></td><td>Efectivo</td><td><span class="badge-status badge-pendiente">Pendiente</span></td><td><button class="btn-brand" style="font-size:11.5px;padding:5px 10px">Marcar pagado</button></td></tr>
+          <tr><td><input type="checkbox"></td><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1CB87E;width:26px;height:26px;font-size:10px">AL</div> Ana López</div></td><td>$550,000</td><td>$14,913.70</td><td>$14,913.70</td><td><strong>$29,827.40</strong></td><td>Transferencia</td><td><span class="badge-status badge-pagado">Pagado</span></td><td><a class="btn-icon"><i class="bi bi-receipt"></i></a></td></tr>
+          <tr><td><input type="checkbox"></td><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#6B7A99;width:26px;height:26px;font-size:10px">PH</div> Pedro Hdz.</div></td><td>$180,000</td><td>$0.00</td><td>$5,490.41</td><td><strong>$5,490.41</strong></td><td>Sindicato</td><td><span class="badge-status badge-pendiente">Pendiente</span></td><td><button class="btn-brand" style="font-size:11.5px;padding:5px 10px">Marcar pagado</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─── PROMOTORES ─── -->
+  <div id="page-promotores" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="section-header mb-0">
+        <h2>Promotores</h2>
+        <p>Red de promotores e historial de comisiones</p>
+      </div>
+      <button class="btn-brand"><i class="bi bi-plus-lg me-2"></i>Nuevo Promotor</button>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="stat-card"><div class="card-icon" style="background:#E8EBF4;color:var(--brand-navy)"><i class="bi bi-megaphone-fill"></i></div><div class="card-value">8</div><div class="card-label">Promotores Activos</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card red"><div class="card-icon" style="background:#FDECEA;color:var(--brand-red)"><i class="bi bi-people-fill"></i></div><div class="card-value">28</div><div class="card-label">Inversiones Referidas</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card green"><div class="card-icon" style="background:#E8F9F2;color:var(--success)"><i class="bi bi-cash"></i></div><div class="card-value">$4,200</div><div class="card-label">Comisiones este mes</div></div>
+      </div>
+    </div>
+    <div class="table-card mt-4">
+      <div class="table-card-header"><h5>Lista de Promotores</h5></div>
+      <table class="table">
+        <thead><tr><th>Promotor</th><th>Inv. referidos</th><th>Capital total</th><th>Comisión mes</th><th>Comisión acum.</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#C8282A">JC</div> José Cruz</div></td><td>12</td><td>$2,100,000</td><td><strong style="color:var(--success)">$1,890</strong></td><td>$18,450</td><td><span class="badge-status badge-activo">Activo</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+          <tr><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#1A2340">AL</div> Ana López</div></td><td>8</td><td>$1,450,000</td><td><strong style="color:var(--success)">$1,305</strong></td><td>$9,800</td><td><span class="badge-status badge-activo">Activo</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+          <tr><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#6B7A99">MR</div> Miguel Reyes</div></td><td>5</td><td>$900,000</td><td><strong style="color:var(--success)">$810</strong></td><td>$4,200</td><td><span class="badge-status badge-activo">Activo</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+          <tr><td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="background:#F5A623">LP</div> Laura Peña</div></td><td>3</td><td>$500,000</td><td><strong style="color:var(--warning)">$195</strong></td><td>$1,950</td><td><span class="badge-status badge-pendiente">Inactivo</span></td><td><a class="btn-icon"><i class="bi bi-eye"></i></a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─── PROSPECTOS ─── -->
+  <div id="page-prospectos" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="section-header mb-0">
+        <h2>Prospectos</h2>
+        <p>Pipeline de posibles inversionistas</p>
+      </div>
+      <button class="btn-brand"><i class="bi bi-plus-lg me-2"></i>Agregar Prospecto</button>
+    </div>
+
+    <div class="row g-3">
+      <!-- Kanban-style columns -->
+      <div class="col-md-4">
+        <div style="background:#F8F9FB;border-radius:12px;padding:16px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);display:inline-block"></span> CONTACTO INICIAL
+            <span class="badge-count" style="background:var(--border);color:var(--text-muted);border-radius:20px;padding:1px 8px;font-size:11px;margin-left:auto">4</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-card" style="padding:14px">
+              <div style="font-weight:600;font-size:13.5px">Luis Martínez</div>
+              <div style="font-size:12px;color:var(--text-muted)">Referido por: José Cruz</div>
+              <div style="font-size:12px;margin-top:6px">Monto estimado: <strong>$150,000</strong></div>
+              <div class="d-flex gap-1 mt-2"><a class="btn-icon" style="font-size:13px"><i class="bi bi-arrow-right-circle-fill" style="color:var(--brand-red)"></i></a></div>
+            </div>
+            <div class="form-card" style="padding:14px">
+              <div style="font-weight:600;font-size:13.5px">Sandra Morales</div>
+              <div style="font-size:12px;color:var(--text-muted)">Referido por: Ana López</div>
+              <div style="font-size:12px;margin-top:6px">Monto estimado: <strong>$80,000</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div style="background:#F8F9FB;border-radius:12px;padding:16px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--warning);display:inline-block"></span> EN SEGUIMIENTO
+            <span class="badge-count" style="background:#FFF4E5;color:var(--warning);border-radius:20px;padding:1px 8px;font-size:11px;margin-left:auto">3</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-card" style="padding:14px">
+              <div style="font-weight:600;font-size:13.5px">Carmen Vidal</div>
+              <div style="font-size:12px;color:var(--text-muted)">Referido por: Directo</div>
+              <div style="font-size:12px;margin-top:6px">Monto estimado: <strong>$250,000</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div style="background:#F8F9FB;border-radius:12px;padding:16px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block"></span> LISTO PARA ALTA
+            <span class="badge-count" style="background:#E8F9F2;color:var(--success);border-radius:20px;padding:1px 8px;font-size:11px;margin-left:auto">2</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-card" style="padding:14px;border-left:3px solid var(--success)">
+              <div style="font-weight:600;font-size:13.5px">Jorge Ramírez</div>
+              <div style="font-size:12px;color:var(--text-muted)">Referido por: José Cruz</div>
+              <div style="font-size:12px;margin-top:6px">Monto estimado: <strong>$400,000</strong></div>
+              <button class="btn-brand w-100 mt-2" style="font-size:12px;padding:6px"><i class="bi bi-person-plus me-1"></i>Convertir a Inversionista</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebar-overlay').classList.toggle('show');
+  }
+
+  const titles = {
+    dashboard: 'Dashboard <span>General</span>',
+    inversionistas: 'Gestión de <span>Inversionistas</span>',
+    calculadora: 'Calculadora de <span>Intereses</span>',
+    estados: 'Estados de <span>Cuenta</span>',
+    pagos: 'Registro de <span>Pagos</span>',
+    promotores: 'Red de <span>Promotores</span>',
+    prospectos: 'Pipeline de <span>Prospectos</span>',
+  };
+
+  function showPage(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item-custom').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    document.getElementById('topbar-title').innerHTML = titles[name] || name;
+    // close sidebar on mobile after navigation
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('show');
+  }
+</script>
+</body>
+</html>
